@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.Systems.vision;
+package org.firstinspires.ftc.teamcode.Systems.Vision;
 
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
@@ -40,4 +40,6 @@ public class Limelight {
     {
         return result.getTa(); //cat la suta ocupa din ecran
     }
+
+
 }
