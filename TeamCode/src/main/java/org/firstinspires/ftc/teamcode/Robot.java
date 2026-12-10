@@ -1,90 +1,121 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.acmerobotics.dashboard.config.Config;
-import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
+import com.pedropathing.revhub.drivetrains.MecanumConfig;
+import com.pedropathing.utils.Timer;
+import com.qualcomm.hardware.lynx.LynxModule;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.teamcode.Systems.FlowerRamp;
 import org.firstinspires.ftc.teamcode.Systems.Intake;
-import org.firstinspires.ftc.teamcode.Systems.Shooter.Nectar.ShooterNectar;
-import org.firstinspires.ftc.teamcode.Systems.Shooter.Nectar.TurretNectar;
 import org.firstinspires.ftc.teamcode.Systems.Shooter.Pollen.ShooterPollen;
-import org.firstinspires.ftc.teamcode.Systems.Shooter.Pollen.TurretPollen;
+import org.firstinspires.ftc.teamcode.Systems.Shooter.Turret;
 import org.firstinspires.ftc.teamcode.Systems.Transfer;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.util.AimTargets;
+import org.firstinspires.ftc.teamcode.util.Alliance;
 
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 @Config
 public class Robot {
-    private final Intake i;
-    private final Transfer t;
-    private final ShooterPollen sp;
-    private final ShooterNectar sn;
-    private final Follower f;
-    private final TurretNectar tn;
-    private final TurretPollen tp;
-    private final Pose startPose = PoseFactory.degrees().of(0 , 0 , 180);
-    private final Pose HivePose1 = PoseFactory.degrees().of(85 , 57 , 0);
-    private final Pose HivePose2 = PoseFactory.degrees().of(56 , 57 , 0);
-    public static double PVELO = 100 , NVELO = 100 , PPOS = .5 , NPOS = 0.5;
-    int state = 0;
-    public Robot(HardwareMap h)
-    {
-        i = new Intake(h);
-        t = new Transfer(h);
-        sp = new ShooterPollen(h);
-        sn = new ShooterNectar(h);
-        f = Constants.create(h);
-        tn = new TurretNectar(h);
-        tp = new TurretPollen(h);
-        f.setPose(startPose);
-        tn.on();
-        tp.on();
+    public final Follower follower;
+    private final Timer loop = new Timer();
+    private final Intake intake;
+    private final FlowerRamp ramp;
+    private final Transfer transfer;
+    //private final Turret turret;
+    AimTargets a;
+    ShooterPollen sp;
+    public double loops = 0, lastLoop = 0, loopTime = 0;
+    public static double POWERPOLLEN = 2000 , HOODPOLLEN = 0.5;
+
+    public Robot(HardwareMap hardwareMap){
+
+        follower = Constants.create(hardwareMap);
+        intake = new Intake(hardwareMap);
+        ramp = new FlowerRamp(hardwareMap);
+
+        ramp.Up();
+        transfer = new Transfer(hardwareMap);
+        //turret = new Turret(servo);
+        loop.reset();
+        sp = new ShooterPollen(hardwareMap);
+        update();
     }
-    public void periodic() {
+    public void update()
+    {
+        loops++;
 
-        f.update();
-
-        Pose robotPose = f.pose();
-
-        Pose targetPose = robotPose.x() >= 70
-                ? HivePose2
-                : HivePose1;
-
-        tp.face(targetPose, robotPose);
-        tn.face(targetPose, robotPose);
-
-        tp.periodic();
-        tn.periodic();
-
+        if (loops > 10) {
+            double now = loop.milliseconds();
+            loopTime = (now - lastLoop) / loops;
+            lastLoop = now;
+            loops = 0;
+        }
+        follower.update();
         sp.periodic();
-        sn.periodic();
+        //turret.update();
     }
-    public void intakeSpinIn()
+    public void drive(Gamepad gamepad, double power)
     {
-        i.SpinIn();t.SpinIn();sn.closegate();sp.closegate();
-    }
-    public void intakeSpinOut()
-    {
-        i.SpinOut();t.SpinOut();
-    }
-    public void Shoot()
-    {
-        switch (state)
+        if(gamepad.left_trigger_pressed)
         {
-            case 0:
-                sp.shoot(PVELO ,PPOS);
-                sn.shoot(NVELO, NPOS);
-                sn.opengate(); sp.opengate();
-                i.Stop();
-                t.Stop();
-            case 1:
-                i.SpinIn();t.SpinIn();
+            power = power/2;
+        }
+        follower.manual(gamepad.left_stick_y * power, gamepad.left_stick_x * power, gamepad.right_stick_x * power);
+    }
+    public void intake(Gamepad gamepad, double power, boolean canIntake)
+    {
+        if(canIntake == false) {
+            if (gamepad.left_bumper) {
+                {intake.SpinOut();
+                transfer.SpinOut();}
+            } else if (gamepad.right_bumper) {
+                {intake.SpinIn();
+                    transfer.SetPower(0.2);}
+            } else if (gamepad.b) {
+                intake.Stop();
+                transfer.Stop();
+            }
+            if (gamepad.dpadDownWasPressed()) {
+                ramp.Down();
+            } else if (gamepad.dpadUpWasPressed()) {
+                ramp.Up();
+            }
+        }else {
+            intake.Stop();
         }
     }
-    public void StopEverything()
+    public void shoot(Gamepad gamepad)
     {
-        state = 0;
+        if(gamepad.y)
+        {
+            sp.shoot(POWERPOLLEN, HOODPOLLEN);
+            if(sp.atTarget())
+            {
+                transfer.SetPower(1);
+                sp.opengate();
+                intake.SpinIn();
+            }
+        }
+        if(gamepad.b)
+        {
+            sp.closegate();
+            transfer.SetPower(0);
+        }
     }
+    /*public void turretControl(Gamepad g , Pose robotPose){
+        if(g.yWasPressed()){
+            turret.activate();
+            turret.faceWithVelocityCompensation(follower.pose() , a.target(robotPose) , follower.velocity().toVector2D());
+        }
+    }*/
 }

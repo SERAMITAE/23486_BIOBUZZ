@@ -17,7 +17,7 @@ public class ShooterPollen {
     public static double targetVelocity = 0;
     private boolean activated = false;
 
-    public static double kP = 0.01;
+    public static double kP = 0.001;
     public static double kS = 0.07;
     public static double kV = 0.000365;
 
@@ -52,7 +52,7 @@ public class ShooterPollen {
                 "GatePollen"
         );
 
-        motor.setDirection(DcMotorSimple.Direction.FORWARD);
+        motor.setDirection(DcMotorSimple.Direction.REVERSE);
         motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
 

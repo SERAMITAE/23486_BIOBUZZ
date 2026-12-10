@@ -4,34 +4,39 @@ import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.seramitae.ftc.hardware.Servo.ServoEx;
+import org.seramitae.ftc.hardware.Servo.ServoGroup;
 
 
 @Config
 public class FlowerRamp {
-    private final ServoEx servoEx;
-    public static double DOWN = 0;
-    public static double UP = 0;
+    private final ServoEx servostanga , servodreapta;
+    private final ServoGroup group;
+    public static double DOWN = .6;
+    public static double UP = 1 ;
     public FlowerRamp(HardwareMap HwMap)
     {
-        servoEx = new ServoEx(HwMap , "Rampa Floare");
+        servodreapta = new ServoEx(HwMap , "Sdreapta");
+        servostanga = new ServoEx(HwMap, "Sstanga");
+        servostanga.setInverted(true);
+        group = new ServoGroup(servodreapta , servostanga);
     }
     public void Down()
     {
-        servoEx.setPosition(DOWN);
+        group.setPosition(DOWN);
     }
     public void Up()
     {
-        servoEx.setPosition(UP);
+        group.setPosition(UP);
     }
     public boolean isUp()
     {
-        if(servoEx.getPosition() == UP)
+        if(group.getPosition() == UP)
             return true;
         else return false;
     }
     public boolean isDown()
     {
-        if(servoEx.getPosition() == DOWN)
+        if(group.getPosition() == DOWN)
             return true;
         else return false;
     }

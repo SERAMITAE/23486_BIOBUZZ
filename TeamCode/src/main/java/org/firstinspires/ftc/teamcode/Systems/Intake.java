@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.Systems;
 
 import com.acmerobotics.dashboard.config.Config;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -15,9 +16,10 @@ public class Intake {
     public static double INPOWER = 1, OUTPOWER = -1;
     public Intake(HardwareMap h)
     {
-        intake = new MotorEx(h , "intake" , 103.8 , 1620);
+        intake = new MotorEx(h , "i" , 103.8 , 1620);
         intake.forward();
         intake.setRunMode(Motor.RunMode.RawPower);
+        intake.setDirection(DcMotorSimple.Direction.REVERSE);
         intake.brake();
     }
     public void SpinIn() {intake.setPower(INPOWER);}

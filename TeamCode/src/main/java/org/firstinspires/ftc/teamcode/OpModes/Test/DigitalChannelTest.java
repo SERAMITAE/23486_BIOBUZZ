@@ -16,7 +16,7 @@ public class DigitalChannelTest extends OpMode {
 
     @Override
     public void init() {
-        d = hardwareMap.get(DigitalChannel.class, "distanceSensor");
+        d = hardwareMap.get(DigitalChannel.class, "p1");
         d.setMode(DigitalChannel.Mode.INPUT);
 
         lastDetected = d.getState();
