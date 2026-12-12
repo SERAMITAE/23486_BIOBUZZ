@@ -53,7 +53,7 @@ public class Tele extends OpMode {
         }
         telemetry.addData("VELOCITY" , sp.getVelocity());
         telemetry.addData("TARGET" , sp.getTarget());
-        r.shoot(gamepad1);
+        r.shoot(gamepad1, gamepad2);
         telemetry.addData("Balls" , NPOLLEN);
         r.intake(gamepad1, INTAKE_POWER, ISFULL);
         r.drive(gamepad1 , DRIVE_POWER);

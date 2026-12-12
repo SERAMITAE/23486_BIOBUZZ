@@ -35,9 +35,9 @@ public class Robot {
     AimTargets a;
     ShooterPollen sp;
     public double loops = 0, lastLoop = 0, loopTime = 0;
-    public static double POWERPOLLEN = 2000 , HOODPOLLEN = 0.5;
+    public static double POWERPOLLEN = 2000, HOODPOLLEN = .7;
 
-    public Robot(HardwareMap hardwareMap){
+    public Robot(HardwareMap hardwareMap) {
 
         follower = Constants.create(hardwareMap);
         intake = new Intake(hardwareMap);
@@ -50,8 +50,8 @@ public class Robot {
         sp = new ShooterPollen(hardwareMap);
         update();
     }
-    public void update()
-    {
+
+    public void update() {
         loops++;
 
         if (loops > 10) {
@@ -64,23 +64,26 @@ public class Robot {
         sp.periodic();
         //turret.update();
     }
-    public void drive(Gamepad gamepad, double power)
-    {
-        if(gamepad.left_trigger_pressed)
-        {
-            power = power/2;
+
+    public void drive(Gamepad gamepad, double power) {
+        if (gamepad.left_trigger_pressed) {
+            power = power / 2;
         }
         follower.manual(gamepad.left_stick_y * power, gamepad.left_stick_x * power, gamepad.right_stick_x * power);
     }
-    public void intake(Gamepad gamepad, double power, boolean canIntake)
-    {
-        if(canIntake == false) {
+
+    public void intake(Gamepad gamepad, double power, boolean canIntake) {
+        if (canIntake == false) {
             if (gamepad.left_bumper) {
-                {intake.SpinOut();
-                transfer.SpinOut();}
+                {
+                    intake.SpinOut();
+                    transfer.SpinOut();
+                }
             } else if (gamepad.right_bumper) {
-                {intake.SpinIn();
-                    transfer.SetPower(0.2);}
+                {
+                    intake.SpinIn();
+                    transfer.SetPower(0.2);
+                }
             } else if (gamepad.b) {
                 intake.Stop();
                 transfer.Stop();
@@ -90,32 +93,36 @@ public class Robot {
             } else if (gamepad.dpadUpWasPressed()) {
                 ramp.Up();
             }
-        }else {
+        } else {
             intake.Stop();
         }
     }
-    public void shoot(Gamepad gamepad)
-    {
-        if(gamepad.y)
-        {
+
+    public void shoot(Gamepad gamepad, Gamepad g2) {
+        if (gamepad.y) {
             sp.shoot(POWERPOLLEN, HOODPOLLEN);
-            if(sp.atTarget())
-            {
+            if (sp.atTarget()) {
                 transfer.SetPower(1);
                 sp.opengate();
                 intake.SpinIn();
             }
         }
-        if(gamepad.b)
-        {
+        if (gamepad.b) {
             sp.closegate();
             transfer.SetPower(0);
         }
-    }
+        if (g2.dpadUpWasPressed()) {
+            POWERPOLLEN = POWERPOLLEN + 50;
+        }
+        if (g2.dpadDownWasPressed()) {
+            POWERPOLLEN = POWERPOLLEN - 50;
+        }
+
     /*public void turretControl(Gamepad g , Pose robotPose){
         if(g.yWasPressed()){
             turret.activate();
             turret.faceWithVelocityCompensation(follower.pose() , a.target(robotPose) , follower.velocity().toVector2D());
         }
     }*/
+    }
 }

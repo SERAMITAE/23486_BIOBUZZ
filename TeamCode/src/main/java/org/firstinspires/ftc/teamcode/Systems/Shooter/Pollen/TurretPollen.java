@@ -44,7 +44,7 @@ public class TurretPollen {
 
     public TurretPollen(HardwareMap hwMap) {
 
-        s1 = new CRServoEx(hwMap, "ServoTuretaPollen1");
+        s1 = new CRServoEx(hwMap, "spt"); // se numeste spt in config si scoate de pe crservo also nu mai sunt 2 servouri dumbass nigga
         s2 = new CRServoEx(hwMap, "ServoTuretaPollen2");
 
         s1.reverse(); // TODO verify direction

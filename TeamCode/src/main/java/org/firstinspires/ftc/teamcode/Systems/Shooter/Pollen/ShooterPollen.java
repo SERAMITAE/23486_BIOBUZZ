@@ -17,7 +17,7 @@ public class ShooterPollen {
     public static double targetVelocity = 0;
     private boolean activated = false;
 
-    public static double kP = 0.001;
+    public static double kP = 0.006;
     public static double kS = 0.07;
     public static double kV = 0.000365;
 
@@ -28,8 +28,8 @@ public class ShooterPollen {
     public static double AUTOFAR = 1530;
     public static double AUTOCLOSE = 630;
 
-    public static double OPENGATEPOS = 0.15;
-    public static double CLOSEGATE = 0.0;
+    public static double OPENGATEPOS = .8;
+    public static double CLOSEGATE = .55;
 
     private double lastError = 0;
     private boolean isGettingUpToSpeed = true;
@@ -55,8 +55,7 @@ public class ShooterPollen {
         motor.setDirection(DcMotorSimple.Direction.REVERSE);
         motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-
-        closegate();
+        Hood.setPosition(.7.021);        closegate();
     }
 
     public void setTarget(double velocity) {
